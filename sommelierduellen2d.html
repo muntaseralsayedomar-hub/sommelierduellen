@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sommelierduellen</title>
+<style>
+:root{--bg:#fbf6ee;--bg2:#f1e3d3;--card:#fff;--ink:#3a1420;--mut:#7a5a63;--acc:#8e1f3a;--gold:#a97c1f;--ok:#2e7d4f;--bad:#b3261e;--line:#e3d3c4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b0a12;--bg2:#33121f;--card:#2a121d;--ink:#f6e9e2;--mut:#c4a3ab;--acc:#e0526f;--gold:#e0b862;--ok:#5cc98a;--bad:#ff7a70;--line:#4a2432;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b0a12;--bg2:#33121f;--card:#2a121d;--ink:#f6e9e2;--mut:#c4a3ab;--acc:#e0526f;--gold:#e0b862;--ok:#5cc98a;--bad:#ff7a70;--line:#4a2432;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:radial-gradient(120% 80% at 50% 0,var(--bg2),var(--bg));background-color:var(--bg);color:var(--ink);font:17px/1.45 Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+#app{width:100%;max-width:560px;padding:18px 16px 32px}
+h1{font-size:2.1rem;margin:.2em 0 .1em;letter-spacing:.5px;text-align:center}
+.sub{color:var(--mut);text-align:center;margin:0 0 1.2em;font-style:italic}
+.hero{font-size:3.4rem;text-align:center;margin-top:.6em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.btn{display:block;width:100%;min-height:48px;margin:10px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.98)}
+.btn small{display:block;color:var(--mut);font-size:.8rem}
+.go{background:var(--acc);color:#fff;border-color:var(--acc);text-align:center;font-weight:700;font-size:1.1rem}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mut);margin-bottom:8px}
+.top b{color:var(--gold)}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--acc))}
+.cty{color:var(--mut);font-size:.85rem;letter-spacing:1px;text-transform:uppercase}
+.dish{font-size:1.7rem;margin:.1em 0 .3em;line-height:1.2}
+.q{color:var(--mut);margin:0 0 4px}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.ok small,.btn.no small{color:#fff}
+.fb{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg2);animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chip{display:inline-block;margin:3px 4px 0 0;padding:3px 10px;border-radius:20px;font-size:.85rem;color:#222;background:var(--c)}
+.big{font-size:2.6rem;text-align:center;margin:.1em 0}
+.stats{display:flex;gap:8px;margin:12px 0}
+.stats div{flex:1;text-align:center;background:var(--bg2);border-radius:12px;padding:8px}
+.stats b{display:block;font-size:1.3rem;color:var(--gold)}
+label{display:flex;gap:10px;align-items:center;margin:12px 0;color:var(--mut)}
+ul{padding-left:20px;margin:6px 0}
+#c{position:fixed;top:0;left:0;width:100%;height:var(--rh,36vh);z-index:0;display:block}
+#app{position:relative;z-index:1}
+#app{position:fixed;z-index:1;left:50%;transform:translateX(-50%);top:var(--rh,36vh);bottom:0;overflow-y:auto;padding-top:8px}#app.h .hero{display:none}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px)}
+.bd{position:fixed;z-index:2;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font:700 14px/26px sans-serif;text-align:center;pointer-events:none;box-shadow:0 2px 10px #0009;display:none}
+h1,.sub{text-shadow:0 2px 12px #000a;color:#f6e9e2}
+:root{--acc:#8a3324}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--acc:#c4553f;--bg:#17100b;--bg2:#2a1c12;--card:#2a1d14;--line:#4a3322;--gold:#d9b268}}
+:root[data-theme="dark"]{--acc:#c4553f;--bg:#17100b;--bg2:#2a1c12;--card:#2a1d14;--line:#4a3322;--gold:#d9b268}
+.bd{width:30px;height:30px;background:radial-gradient(circle at 30% 28%,#f6e3a6,#c79a45 55%,#7a5614);color:#2a1a08;font:700 15px/26px Georgia,serif;border:2px solid #f6e7b8}
+.nm{display:inline-block;flex:none;width:24px;height:24px;margin-right:8px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#f6e3a6,#c79a45 55%,#7a5614);color:#2a1a08;font:700 13px/22px Georgia,serif;text-align:center;border:1px solid #f6e7b8}
+#app.q .card{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+#app.q .card>.cty,#app.q .card>.dish,#app.q .card>.q,#app.q .card>#fb{grid-column:1/-1}
+#app.q .dish{font-size:1.35rem;margin:0}#app.q .q{margin:0 0 2px;font-size:.9rem}
+#app.q .btn{display:flex;align-items:center;margin:0;min-height:54px;padding:8px 10px;font-size:.92rem}
+#app.q .btn small{display:block;margin-left:4px}
+#app.q .fb{margin-top:4px;padding:8px 10px;font-size:.88rem}
+#app.q .go{margin-top:8px;position:sticky;bottom:4px;justify-content:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="bd"></div><div id="app"></div>
+<script>
+const RAW=`Gravad lax|Sverige|33|S:Snaps,Ö:Mörk öl,Ö:Ljus öl
+Smörgåsbord|Sverige|34|Ö:Öl,S:Snaps
+Biff Rydberg|Sverige|34|R:Rödvin,Ö:Öl
+Scampipasta|Sverige|35|V:Torrt vitt vin,Ö:Ljus öl
+Fika med kanelbulle|Sverige|35|A:Kaffe,A:Te,A:Saft
+Stekt flæsk med persiljesås|Danmark|36|Ö:Öl
+Frikadeller|Danmark|36|S:Aalborg Akvavit,Ö:Öl
+Smørrebrød|Danmark|37|Ö:Ljus lager,Ö:Maltig ale,S:Snaps
+Æbleflæsk|Danmark|37|C:Frisk cider
+Rødgrød med fløde|Danmark|37|D:Vinbärsvin
+Pizza margherita|Italien|38|Ö:Lager,Ö:Pilsner,R:Rödvin
+Spaghetti carbonara|Italien|39|V:Chardonnay,V:Pinot Grigio
+Risotto ai funghi|Italien|39|V:Chardonnay,V:Pinot Bianco,Ö:Öl
+Saltimbocca alla romana|Italien|39|R:Valpolicella,R:Chianti Classico
+Tiramisu|Italien|39|D:Vin Santo,D:Moscato d’Asti,A:Espresso
+Paella|Spanien|40|V:Spanskt vitt vin,R:Rödvin,Ö:Öl,X:Sangria
+Tapas|Spanien|40|R:Lätt rödvin,Ö:Öl
+Gazpacho|Spanien|41|Z:Rosévin
+Patatas bravas|Spanien|41|B:Cava,V:Torrt vitt vin
+Churros con chocolate|Spanien|41|A:Varm choklad,A:Kaffe
+Guacamole och chips|Mexiko|42|Ö:Corona,Ö:Pacifico,V:Sauvignon Blanc,X:Margarita
+Tacos al pastor|Mexiko|42|Ö:Corona,Ö:Pacifico
+Enchiladas|Mexiko|43|Ö:Mexikansk lager,R:Tempranillo
+Ceviche|Mexiko|43|Ö:Corona,V:Sauvignon Blanc
+Tres leches-tårta|Mexiko|43|D:Moscato,D:Sherry,A:Kaffe
+Pad Thai|Thailand|44|V:Riesling,Ö:Ljus lager
+Tom Yum Goong|Thailand|44|V:Riesling,Ö:Ljus lager
+Green Curry|Thailand|45|V:Riesling,Ö:Singha
+Som Tam|Thailand|45|V:Pinot Grigio,Ö:Ljus lager
+Massaman Curry|Thailand|45|R:Shiraz,R:Merlot,Ö:Amber Ale
+Souvlaki|Grekland|46|Ö:Mythos,Ö:Fix,R:Agiorgitiko
+Moussaka|Grekland|46|R:Fylligt rödvin
+Grekisk sallad|Grekland|47|V:Sauvignon Blanc,V:Assyrtiko
+Dolmades|Grekland|47|V:Assyrtiko,V:Sauvignon Blanc,Ö:Lageröl
+Meze|Turkiet|48|S:Raki,A:Granatäppeljuice,A:Citronata
+Kebab|Turkiet|49|Ö:Efes,R:Shiraz
+Dolma|Turkiet|49|V:Riesling,V:Sauvignon Blanc
+Baklava|Turkiet|49|D:Dessertvin,D:Moscato,A:Turkiskt te,A:Turkiskt kaffe
+Chicken Tikka Masala|Indien|50|Ö:Ljus lager,Ö:Ale,V:Chardonnay
+Palak Paneer|Indien|51|A:Lassi,Ö:Ljus öl,V:Sauvignon Blanc,V:Riesling
+Biryani|Indien|51|Ö:Lager,V:Riesling
+Dosa|Indien|51|A:Kokosvatten,Ö:Lageröl
+Schnitzel med pommes|Kapitel 3|56|Ö:Pilsner,Ö:Lageröl,V:Riesling
+Entrecote med klyftpotatis|Kapitel 3|58|R:Bordeaux,R:Cabernet Sauvignon,R:Malbec,Ö:Kraftig ale,Ö:Mörk lager
+Lasagne|Kapitel 3|59|R:Chianti,R:Valpolicella,V:Chardonnay,V:Pinot Grigio,Ö:Pilsner,Ö:Lager
+Fisksoppa|Kapitel 3|60|V:Sauvignon Blanc,V:Chardonnay,B:Champagne,B:Mousserande vin
+Räksmörgås|Kapitel 3|61|V:Sauvignon Blanc,V:Riesling,Ö:Ljus lager,Ö:Ale,B:Mousserande vin
+Hamburgertallrik|Kapitel 3|61|Ö:Kall öl,A:Milkshake,A:Läsk
+Plankstek|Kapitel 3|62|R:Bordeaux,R:Cabernet Sauvignon,Ö:Mörk ale,Ö:Mörk lager
+Spagetti bolognese|Kapitel 3|63|R:Chianti,R:Sangiovese,Ö:Krispig öl,Ö:Lätt ale,Ö:Ljus lager`;
+const TY={V:["Vitt vin","#e8d27a"],R:["Rödvin","#e07a8a"],"Ö":["Öl","#e6a93a"],B:["Bubbel","#a9d3e3"],S:["Starksprit","#b9a6dd"],D:["Dessertvin","#eba37a"],C:["Cider","#a6cc72"],A:["Alkoholfritt","#7cc4b9"],Z:["Rosé","#f0a3b8"],X:["Övrigt","#c9c9c9"]};
+const sh=a=>[...a].sort(()=>Math.random()-.5),pick=a=>a[Math.floor(Math.random()*a.length)];
+const D=RAW.split("\n").map(l=>{const[n,c,p,ls]=l.split("|");return{n,c,p,l:ls.split(",").map(x=>({t:x[0],n:x.slice(2)}))}});
+const POOL=[...new Map(D.flatMap(d=>d.l).map(x=>[x.n,x])).values()];
+const $=s=>document.querySelector(s);
+let S,T=true,tt,left=15;
+const best=()=>{try{return +localStorage.getItem("sd-best")||0}catch(e){return 0}};
+const chip=x=>`<span class="chip" style="--c:${TY[x.t][1]}">${x.n} · ${TY[x.t][0]}</span>`;
+
+
+let S3=null,lq=null;
+(function(){try{
+const cv=$("#c"),cx=cv.getContext("2d");
+const CO={V:"#e8d27a",R:"#8a1230","Ö":"#e0922a",B:"#f1e6a8",S:"#dfe8ea",D:"#d08a2a",C:"#b9c43a",A:"#5a3720",Z:"#e88aa0",X:"#ff8a3d"};
+const SH={V:"w",R:"w",Z:"w",D:"w",X:"w",B:"f","Ö":"m",C:"m",S:"s",A:"c"};
+const LV={w:[-38,-100],f:[-30,-104],m:[0,-64],s:[0,-36],c:[0,-48]};
+let W=400,H=300,gs=1,items=[],anc=null,ex=[],st=null,mode="idle",tm=0,sk=0,fl=0,fc="255,190,90",PS=[],bgc=null,sp=90,dpr=1;
+function gp(k){cx.beginPath();if(k=="w"){cx.moveTo(-3,-38);cx.bezierCurveTo(-32,-44,-30,-82,-22,-100);cx.lineTo(22,-100);cx.bezierCurveTo(30,-82,32,-44,3,-38)}else if(k=="f"){cx.moveTo(-3,-30);cx.lineTo(-12,-104);cx.lineTo(12,-104);cx.lineTo(3,-30)}else if(k=="m")cx.rect(-22,-64,44,64);else if(k=="s"){cx.moveTo(-12,0);cx.lineTo(-15,-36);cx.lineTo(15,-36);cx.lineTo(12,0)}else{cx.moveTo(-14,0);cx.lineTo(-24,-48);cx.lineTo(24,-48);cx.lineTo(14,0)}cx.closePath()}
+function dg(g){const k=SH[g.t];cx.save();cx.translate(g.x,g.y);cx.rotate(g.r||0);cx.scale(g.s,g.s);
+if(k=="w"||k=="f"){const b=k=="w"?-38:-30;cx.fillStyle="rgba(255,255,255,.5)";cx.fillRect(-2,b,4,-b);cx.beginPath();cx.ellipse(0,0,17,4,0,0,7);cx.fill()}
+gp(k);cx.fillStyle="rgba(255,255,255,.13)";cx.fill();cx.save();cx.clip();
+const L=LV[k],lv=L[0]+(L[1]-L[0])*g.f,gr=cx.createLinearGradient(-25,0,25,0);gr.addColorStop(0,CO[g.t]);gr.addColorStop(.6,CO[g.t]);gr.addColorStop(1,"rgba(0,0,0,.35)");
+cx.fillStyle=gr;cx.globalAlpha=g.t=="S"?.5:.93;cx.fillRect(-40,lv,80,L[0]-lv);
+if(g.t=="Ö"&&g.f>.15){cx.globalAlpha=1;cx.fillStyle="#fff6dd";cx.fillRect(-40,lv-10,80,10)}
+cx.restore();gp(k);cx.strokeStyle="rgba(255,255,255,.75)";cx.lineWidth=2;cx.stroke();
+cx.beginPath();cx.moveTo(-13,-70);cx.lineTo(-11,-52);cx.strokeStyle="rgba(255,255,255,.5)";cx.stroke();
+if(k=="m"||k=="c"){cx.beginPath();cx.arc(k=="m"?22:23,k=="m"?-34:-26,13,-1.4,1.4);cx.strokeStyle="rgba(255,255,255,.7)";cx.lineWidth=5;cx.stroke()}
+cx.restore()}
+function dp(p){cx.save();cx.translate(p.x,p.y);cx.scale(p.s,p.s);cx.fillStyle="rgba(0,0,0,.3)";cx.beginPath();cx.ellipse(4,4,50,13,0,0,7);cx.fill();cx.fillStyle="#f4efe6";cx.beginPath();cx.ellipse(0,0,48,12,0,0,7);cx.fill();cx.fillStyle="#e4dccd";cx.beginPath();cx.ellipse(0,-1,34,8,0,0,7);cx.fill();p.fd.forEach(f=>{cx.fillStyle=f[2];cx.beginPath();cx.arc(f[0],-6+f[1],9+f[3],0,7);cx.fill()});cx.restore()}
+function pl(x,y,s){return{pl:1,x,y,s,fd:[0,1,2,3].map(()=>[(Math.random()-.5)*40,(Math.random()-.5)*5,["#c8742a","#6a8f3a","#b02f2f","#e7c06b","#8a5a3a"][Math.random()*5|0],Math.random()*5])}}
+function bgd(){bgc=document.createElement("canvas");bgc.width=W*dpr;bgc.height=H*dpr;const c=bgc.getContext("2d");c.scale(dpr,dpr);const hz=H*.46;
+for(let x=0;x<W;x+=26){c.fillStyle=["#4b2f1c","#553520","#472b19","#5a3a22"][(x/26|0)%4];c.fillRect(x,0,25,hz);c.fillStyle="rgba(0,0,0,.35)";c.fillRect(x+25,0,1,hz)}
+for(const yy of[.2,.36]){const y=H*yy;c.fillStyle="#7a5230";c.fillRect(W*.04,y,W*.92,5);for(let x=W*.06;x<W*.93;x+=21){const h=H*(.07+Math.random()*.04);c.fillStyle=["#24401f","#5a3512","#bfd6c8","#6b1020","#d6b25a"][Math.random()*5|0];c.fillRect(x,y-h,12,h);c.fillRect(x+4,y-h-8,4,8);c.fillStyle="rgba(255,255,255,.25)";c.fillRect(x+2,y-h+3,2,h-6)}}
+const g=c.createLinearGradient(0,hz,0,H);g.addColorStop(0,"#b98250");g.addColorStop(1,"#6d4526");c.fillStyle=g;c.fillRect(0,hz,W,H-hz);
+c.fillStyle="rgba(0,0,0,.12)";for(let y=hz+14;y<H;y+=16)c.fillRect(0,y,W,1);
+const br=c.createLinearGradient(0,hz-3,0,hz+5);br.addColorStop(0,"#f3dc9a");br.addColorStop(.5,"#c79a45");br.addColorStop(1,"#7a5614");c.fillStyle=br;c.fillRect(0,hz-3,W,8);
+for(const l of[.2,.5,.8]){const x=W*l;c.fillStyle="#c79a45";c.fillRect(x-1,0,2,H*.1);c.fillStyle="#b87333";c.beginPath();c.moveTo(x-6,H*.1);c.lineTo(x+6,H*.1);c.lineTo(x+26,H*.19);c.lineTo(x-26,H*.19);c.fill();c.fillStyle="#ffe3a8";c.beginPath();c.arc(x,H*.195,6,0,7);c.fill()}
+const v=c.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.7);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.55)");c.fillStyle=v;c.fillRect(0,0,W,H)}
+function set(q){lq=q;st=null;ex=[];PS=[];mode=q.k;items=[];anc=null;
+if(q.k=="idle"){anc={t:"R",x:W/2,y:H*.84,s:gs*1.9,f:.85,r:0};return}
+const f=q.k=="f";sp=Math.min(W*.22,150);
+q.opts.forEach((o,i)=>{const x=W/2+(i-1.5)*sp,y=H*.9;items.push(f?{t:o.t,x,y,s:gs,f:.85,r:0}:pl(x,y,gs*.75))});
+anc=f?pl(W/2,H*.56,gs*.85):{t:q.L.t,x:W/2,y:H*.6,s:gs*1.2,f:.85,r:0}}
+function drop(x,y,vx,vy,c,s){PS.push({x,y,vx,vy,c,s,l:s?1.1:2})}
+function play(i,good,q){if(mode=="idle")return;const f=mode=="f",to=i==null;if(to)i=Math.floor(Math.random()*4);
+const m=f?items[i]:anc,tg=to?m:(f?anc:items[i]),t=f?q.opts[i].t:q.L.t;
+st={mv:m,x0:m.x,y0:m.y,t,good,tm:0,f0:m.f,sp:0,fl:0,pd:0,by:tg.y,tx:tg.x,cl:null};
+if(good){const cl={t,x:Math.max(50,tg.x-Math.min(sp*.9,110)),y:tg.y,s:gs,f:.02,r:0};ex.push(cl);st.cl=cl;st.px=cl.x+101*m.s;st.py=cl.y-105*cl.s-10+12*m.s}
+else{st.px=tg.x+30*gs;st.py=tg.y-40*gs}}
+function step(dt){const s=st,m=s.mv;s.tm+=dt;const k=Math.min(s.tm,1),e=k*k*(3-2*k);
+m.x=s.x0+(s.px-s.x0)*e;m.y=s.y0+(s.py-s.y0)*e-Math.sin(e*Math.PI)*40*gs;
+if(s.tm>1){const a=Math.min((s.tm-1)/.9,1),ea=a*a*(3-2*a);m.r=-(s.good?1.25:1.6)*ea;const rr=m.r,rx=-20*m.s,ry=-100*m.s,rX=m.x+rx*Math.cos(rr)-ry*Math.sin(rr),rY=m.y+rx*Math.sin(rr)+ry*Math.cos(rr);
+if(a>.5&&s.tm<3.3)for(let n=0;n<(s.good?1:3);n++)drop(rX,rY,s.good?-25:-120-Math.random()*90,s.good?0:-60,CO[s.t],0);
+if(s.good){m.f=Math.max(.45,s.f0-Math.max(0,s.tm-1.5)*.3);s.cl.f=Math.max(.02,Math.min((s.tm-1.6)/1.5,.92));
+if(s.tm>3.3&&!s.sp){s.sp=1;for(let n=0;n<40;n++)drop(s.cl.x,s.cl.y-90*s.cl.s,(Math.random()-.5)*300,-150-Math.random()*250,0,1);fl=.6;fc="255,190,90"}}
+else{if(s.tm>1.4)sk=Math.max(sk,5);if(a>.5){m.y=Math.min(s.by-12*m.s,m.y+dt*80);m.x-=dt*8}
+if(s.tm>1.5){s.pd=Math.min((s.tm-1.5)*45,80*gs);if(!s.fl){s.fl=1;fl=.5;fc="200,40,30"}}}}}
+function frame(dt){tm+=dt;sk*=.9;fl*=.94;
+cx.setTransform(dpr,0,0,dpr,(Math.random()-.5)*sk*dpr,(Math.random()-.5)*sk*dpr);
+cx.drawImage(bgc,0,0,W,H);cx.globalCompositeOperation="lighter";
+[.2,.5,.8].forEach((l,i)=>{const x=W*l,y=H*.195,g=cx.createRadialGradient(x,y,2,x,y,H*.55);g.addColorStop(0,"rgba(255,200,120,"+(.3+.05*Math.sin(tm*1.3+i))+")");g.addColorStop(1,"rgba(255,200,120,0)");cx.fillStyle=g;cx.fillRect(0,0,W,H)});
+cx.globalCompositeOperation="source-over";
+if(mode=="idle"&&anc){anc.r=Math.sin(tm*.8)*.05;anc.f=.8+.05*Math.sin(tm)}
+if(st){step(dt);if(st.pd>0){cx.fillStyle="rgba("+(st.t=="Ö"?"224,146,42":"138,18,48")+",.55)";cx.beginPath();cx.ellipse(st.mv.x-30*gs,st.by+2,st.pd*1.6,st.pd*.3,0,0,7);cx.fill()}}
+const all=[...(anc?[anc]:[]),...items,...ex].filter(o=>!st||o!==st.mv).sort((a,b)=>a.y-b.y);
+if(st)all.push(st.mv);
+all.forEach(o=>o.pl?dp(o):dg(o));
+for(let i=PS.length-1;i>=0;i--){const p=PS[i];p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;
+if(p.s){cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,224,138,"+Math.max(p.l,0)+")";cx.beginPath();cx.arc(p.x,p.y,2.5,0,7);cx.fill();cx.globalCompositeOperation="source-over"}
+else{cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,2.4,0,7);cx.fill()}
+if(p.l<0||(!p.s&&st&&((st.good&&p.y>st.cl.y-30*gs)||p.y>st.by+4)))PS.splice(i,1)}
+if(fl>.02){cx.fillStyle="rgba("+fc+","+fl*.45+")";cx.fillRect(0,0,W,H)}
+for(let i=0;i<4;i++){const b=document.getElementById("b"+i),o=items[i];if(!b)continue;if(!o||mode=="idle"){b.style.display="none";continue}
+b.style.display="block";b.style.left=o.x+"px";b.style.top=(o.y-(o.pl?44:106)*o.s-14)+"px"}}
+function rs(){W=innerWidth;const RH=Math.round(Math.min(innerHeight*.34,360));H=RH;dpr=Math.min(window.devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=RH+"px";document.documentElement.style.setProperty("--rh",RH+"px");gs=H/300;bgd();if(lq&&!st)set(lq);else if(!lq)set({k:"idle"})}
+addEventListener("resize",rs);rs();
+$("#bd").innerHTML=[0,1,2,3].map(i=>`<span class="bd" id="b${i}">${i+1}</span>`).join("");
+cv.style.touchAction="manipulation";
+cv.addEventListener("pointerdown",e=>{if(st||mode=="idle")return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left;let bi=-1,bd=1e9;items.forEach((o,i)=>{const d=Math.abs(o.x-x);if(d<bd){bd=d;bi=i}});if(bi<0||bd>sp/2)return;const b=document.querySelector('.btn[data-i="'+bi+'"]');if(b&&!b.disabled)b.click()});
+let last=performance.now();(function loop(n){const dt=Math.min((n-last)/1000,.05);last=n;frame(dt);requestAnimationFrame(loop)})(last);
+S3={set,play}}catch(e){S3=null}})();
+function home(){
+  clearInterval(tt);$("#app").className="h";S3&&S3.set({k:"idle"});
+  $("#app").innerHTML=`<div class="hero">🍷</div><h1>Sommelierduellen</h1>
+  <p class="sub">Rätt dryck till rätt rätt. 50 rätter ur boken, 10 frågor per omgång.</p>
+  <div class="card"><p style="margin-top:0">Du får en maträtt och ska hitta drycken som boken säger passar. Ibland vänder vi på det: vilken rätt hör ihop med drycken? Snabba och rätta svar ger extra poäng, och rätt flera gånger i rad ger kombobonus.</p>
+  <label><input type="checkbox" id="tm" ${T?"checked":""}> Med tidsgräns (15 sekunder per fråga)</label>
+  <button class="btn go" id="st">Starta duellen</button>
+  <p class="sub" style="margin:12px 0 0">Rekord: ${best()} poäng</p></div>`;
+  $("#tm").onchange=e=>T=e.target.checked;
+  $("#st").onclick=start;
+}
+function start(){S={q:0,sc:0,st:0,ok:0,miss:[],ds:sh(D).slice(0,10)};next()}
+function mk(d){
+  if(Math.random()<.7){
+    const ok=pick(d.l),tys=new Set(d.l.map(x=>x.t)),c=sh(POOL.filter(x=>!tys.has(x.t))),o=[],u=new Set();
+    for(const x of c)if(!u.has(x.t)&&o.length<3){o.push(x);u.add(x.t)}
+    for(const x of c)if(o.length<3&&!o.includes(x))o.push(x);
+    return{k:"f",d,opts:sh([ok,...o]),ok:ok.n};
+  }
+  const L=pick(d.l),dis=sh(D.filter(x=>!x.l.some(y=>y.t==L.t))).slice(0,3);
+  return{k:"r",d,L,opts:sh([d,...dis]),ok:d.n};
+}
+function next(){
+  if(S.q>=10)return end();
+  S.cur=mk(S.ds[S.q]);draw();$("#app").scrollTop=0;timer();
+}
+function draw(){
+  const q=S.cur,f=q.k=="f";
+  S3&&S3.set(q);$("#app").className="q";$("#app").innerHTML=`<div class="top"><span>Fråga ${S.q+1} av 10</span><span>🔥 ${S.st}</span><b>${S.sc} p</b></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card">${f?`<div class="cty">${q.d.c}</div><div class="dish">${q.d.n}</div><p class="q">Vilken dryck passar enligt boken?</p>`
+  :`<div class="cty">${TY[q.L.t][0]}</div><div class="dish">${q.L.n}</div><p class="q">Vilken maträtt passar till drycken?</p>`}
+  ${q.opts.map((o,i)=>`<button class="btn" data-i="${i}"><b class="nm">${i+1}</b>${o.n}${f?"":`<small>${o.c}</small>`}</button>`).join("")}
+  <div id="fb"></div></div>`;
+  document.querySelectorAll(".btn[data-i]").forEach(b=>b.onclick=()=>ans(+b.dataset.i));
+}
+function timer(){
+  clearInterval(tt);left=15;if(!T){$("#bar").style.width="100%";return}
+  tt=setInterval(()=>{left-=.1;const b=$("#bar");if(b)b.style.width=Math.max(0,left/15*100)+"%";if(left<=0){clearInterval(tt);ans(null)}},100);
+}
+function ans(i){
+  clearInterval(tt);
+  const q=S.cur,o=i==null?null:q.opts[i],good=!!o&&o.n==q.ok;let msg;
+  if(good){S.st++;S.ok++;const p=100+(T?Math.round(left*3):0)+Math.min(S.st-1,4)*20;S.sc+=p;msg=`✅ Rätt! +${p} poäng`}
+  else{S.st=0;S.miss.push(q.d);msg=o?"❌ Inte riktigt.":"⏰ Tiden gick ut."}
+  S3&&S3.play(i,good,q);
+  document.querySelectorAll(".btn[data-i]").forEach((b,j)=>{b.disabled=true;if(q.opts[j].n==q.ok)b.classList.add("ok");else if(j===i)b.classList.add("no")});
+  $("#fb").innerHTML=`<div class="fb"><b>${msg}</b><br>Enligt boken (s. ${q.d.p}) passar till <b>${q.d.n}</b>:<br>${q.d.l.map(chip).join("")}</div>
+  <button class="btn go" id="nx">${S.q>=9?"Se resultatet":"Nästa fråga"}</button>`;
+  $("#nx").scrollIntoView({block:"nearest",behavior:"smooth"});$("#nx").onclick=()=>{S.q++;next()};
+}
+function end(){
+  const k=S.ok,r=k==10?["🏆","Mästersommelier"]:k>=8?["🥂","Sommelier"]:k>=6?["🍷","Hovmästare"]:k>=4?["🍽️","Servitör"]:["🍇","Lärling"];
+  const nb=S.sc>best();if(nb)try{localStorage.setItem("sd-best",S.sc)}catch(e){}
+  $("#app").className="h";S3&&S3.set({k:"idle"});$("#app").innerHTML=`<div class="hero">${r[0]}</div><h1>${r[1]}</h1>
+  <p class="sub">${nb?"Nytt rekord!":"Bra spelat!"}</p>
+  <div class="card"><div class="stats"><div><b>${S.sc}</b>poäng</div><div><b>${k}/10</b>rätt</div><div><b>${best()}</b>rekord</div></div>
+  ${S.miss.length?`<p style="margin-bottom:0"><b>Repetera i boken:</b></p><ul>${S.miss.map(d=>`<li>${d.n} (s. ${d.p})</li>`).join("")}</ul>`:`<p>Inga missar, perfekt omgång!</p>`}
+  <button class="btn go" id="ag">Spela igen</button><button class="btn" id="hm">Till startsidan</button></div>`;
+  $("#ag").onclick=start;$("#hm").onclick=home;
+}
+home();
+</script>
+</body>
+</html>
