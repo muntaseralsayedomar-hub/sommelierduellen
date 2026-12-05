@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haubdiskmaskin 3D</title>
+<style>
+:root{--bg:#e9edf0;--fg:#1c2a33;--panel:#ffffffe6;--line:#b8c2c9;--on:#0f6f7c;--onfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b20;--fg:#e6edf1;--panel:#1d272de6;--line:#3a4850;--on:#3fb6c4;--onfg:#07181c}}
+:root[data-theme="dark"]{--bg:#141b20;--fg:#e6edf1;--panel:#1d272de6;--line:#3a4850;--on:#3fb6c4;--onfg:#07181c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.35 system-ui,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;touch-action:none}
+#stage{position:relative;flex:1;min-height:0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+h1{position:absolute;margin:0;top:12px;inset-inline:14px 130px;font-size:15px;font-weight:600;pointer-events:none}
+#lang{position:absolute;top:8px;inset-inline-end:10px;display:flex;gap:4px}
+#zoom{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lab{position:absolute;padding:2px 7px;border-radius:9px;font-size:12px;background:var(--panel);border:1px solid var(--line);white-space:nowrap;transform:translate(-50%,-50%)}
+#card{max-height:42vh;overflow:auto;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line)}
+#bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+#bRst{grid-column:span 2}
+button{font:inherit;font-size:13px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 4px;min-height:44px;min-width:40px}
+#lang button,#zoom button{background:var(--panel);min-height:38px;padding:4px 9px}
+button[aria-pressed="true"]{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.opt{display:block;width:100%;text-align:start;margin-top:6px;font-size:14px;padding:8px 10px}
+.opt.ok{background:#2e9d5b;color:#fff;border-color:#2e9d5b}
+.opt.no{background:#c0392b;color:#fff;border-color:#c0392b}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;vertical-align:-1px}
+.sc{float:inline-end;font-weight:600}
+.res{margin-top:8px;font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tabs button{min-height:38px;font-size:12px;padding:4px 2px}
+.hd{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.pb{height:6px;background:var(--line);border-radius:3px;margin:6px 0 10px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--on)}
+.q{font-size:16px;font-weight:600;margin:4px 0 6px}
+.seq div{padding:5px 8px;margin-top:4px;border-radius:7px;background:var(--line)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="labels"></div><h1 id="title"></h1>
+<div id="lang"><button data-l="sv" aria-pressed="true">SV</button><button data-l="ar" aria-pressed="false">AR</button><button data-l="en" aria-pressed="false">EN</button></div>
+<div id="zoom"><button id="bZp" aria-label="+">+</button><button id="bZm" aria-label="−">−</button></div></div>
+<div id="card"></div>
+<div id="bar"><button id="bHood" aria-pressed="false"></button><button id="bExp" aria-pressed="false"></button><button id="bWash" aria-pressed="false"></button><button id="bLab" aria-pressed="true"></button><button id="bCol" aria-pressed="false"></button><button id="bQuiz" aria-pressed="false"></button><button id="bRst"></button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var T={
+sv:{title:"Haubdiskmaskin för storkök",b:["Huv","Isär","Diskning","Namn","Färger","Quiz","Återställ"],tip:"Tryck på en del för att se den i färg.",find:"Tryck på delen med denna uppgift:",ask:function(n){return "Vad gör "+n+"?"},right:"Rätt!",wrong:"Fel – det rätta är grönt.",next:"Nästa",lv:["Delar","Bruk","Ordning","Fel"],scen:"Vilken del orsakar felet? Tryck på den:",order:"Tryck stegen i rätt ordning:",done:"Nivå klar:",nl:"Nästa nivå",again:"Igen",
+s:["Skrapa av matrester","Ställ disken i korgen vid inmatningsbordet","Skjut in korgen och sänk huven","Starta programmet","Lyft huven och dra ut korgen","Låt disken torka på utmatningsbordet"],
+fa:["Vatten blir kvar i tanken efter diskningen","Glas blir mjölkiga och fläckiga","Disken högst upp blir inte ren","Programmet startar inte","Matrester cirkulerar i diskvattnet"],
+u:[["Vad gör du med disken innan du lastar korgen?","Skrapar av matrester","Lastar den som den är","Låter den ligga i tanken"],["Var ställer du smutsig disk?","På inmatningsbordet (höger)","På utmatningsbordet (vänster)","Direkt i tanken"],["Vad ska du göra innan du startar?","Stänga huven helt","Lämna huven halvöppen","Ta ur filtret"],["Hur ofta ska filtret rengöras?","Varje dag, minst (se manualen)","Bara när det går sönder","Aldrig – det rengör sig självt"],["Varför används sköljmedel?","Disken torkar snabbare utan fläckar","Vattnet blir varmare","Filtret blir renare"],["Varför ska ren och smutsig disk inte mötas?","För att undvika smitta på ren disk","För att spara el","För att maskinen ska bli tystare"]],
+n:{hood:"Huv",rack:"Diskkorg",up:"Övre spolarm",lo:"Nedre spolarm",flt:"Filter",pump:"Tömningspump",dos:"Doseringsenhet",ctl:"Manöverpanel",tin:"Inmatningsbord (smutsigt)",tout:"Utmatningsbord (rent)"},
+f:{hood:"Lyfts för att lasta in och ut korgar",rack:"Håller tallrikar och glas under diskningen",up:"Sprutar diskvatten uppifrån",lo:"Sprutar diskvatten underifrån",flt:"Fångar matrester så pumpen inte sätts igen",pump:"Tömmer ut smutsigt vatten ur tanken",dos:"Tillsätter diskmedel och sköljmedel automatiskt",ctl:"Startar programmet och visar diskcykeln",tin:"Här ställs smutsig disk in",tout:"Här kommer ren disk ut"}},
+ar:{title:"جهاز غسل مهني بغطاء",b:["الغطاء","تفكيك","غسل","الأسماء","ألوان","اختبار","إعادة ضبط"],tip:"المس أي جزء لتراه بالألوان.",find:"المس الجزء صاحب هذه الوظيفة:",ask:function(n){return "ما وظيفة "+n+"؟"},right:"صحيح!",wrong:"خطأ – الصحيح باللون الأخضر.",next:"التالي",lv:["الأجزاء","الاستخدام","الترتيب","الأعطال"],scen:"أي جزء يسبب العطل؟ المسه:",order:"المس الخطوات بالترتيب الصحيح:",done:"انتهى المستوى:",nl:"المستوى التالي",again:"إعادة",
+s:["أزل بقايا الطعام","ضع الأطباق في السلة عند طاولة الإدخال","أدخل السلة وأنزل الغطاء","شغّل البرنامج","ارفع الغطاء وأخرج السلة","اترك الأطباق تجف على طاولة الإخراج"],
+fa:["يبقى الماء في الخزان بعد الغسل","تخرج الأكواب معكّرة وعليها بقع","الأطباق العلوية لا تنظف","البرنامج لا يبدأ","بقايا الطعام تدور مع ماء الغسل"],
+u:[["ماذا تفعل بالأطباق قبل وضعها في السلة؟","أزيل بقايا الطعام عنها","أضعها كما هي","أتركها تنقع في الخزان"],["أين تضع الأطباق المتسخة؟","على طاولة الإدخال (اليمين)","على طاولة الإخراج (اليسار)","مباشرة في الخزان"],["ماذا تفعل قبل بدء التشغيل؟","أغلق الغطاء تماماً","أترك الغطاء نصف مفتوح","أنزع المرشّح"],["كم مرة يُنظَّف المرشّح؟","يومياً على الأقل (راجع الدليل)","فقط عند تعطله","أبداً، فهو ينظف نفسه"],["لماذا يُستخدم مساعد الشطف؟","لتجف الأطباق أسرع دون بقع","ليسخن الماء أكثر","لينظف المرشّح"],["لماذا لا يلتقي النظيف بالمتسخ؟","لتجنب تلويث الأطباق النظيفة","لتوفير الكهرباء","ليهدأ صوت الجهاز"]],
+n:{hood:"الغطاء",rack:"سلة الأطباق",up:"ذراع الرش العلوي",lo:"ذراع الرش السفلي",flt:"المرشّح",pump:"مضخة التصريف",dos:"وحدة الجرعات",ctl:"لوحة التحكم",tin:"طاولة الإدخال (متسخة)",tout:"طاولة الإخراج (نظيفة)"},
+f:{hood:"يُرفع لإدخال السلال وإخراجها",rack:"تثبّت الأطباق والأكواب أثناء الغسل",up:"يرش ماء الغسل من الأعلى",lo:"يرش ماء الغسل من الأسفل",flt:"يحتجز بقايا الطعام كي لا تنسد المضخة",pump:"تُفرغ الماء المتسخ من الخزان",dos:"يضيف المنظف ومساعد الشطف تلقائياً",ctl:"يشغّل البرنامج ويعرض مرحلة الغسل",tin:"هنا تُدخَل الأطباق المتسخة",tout:"هنا تخرج الأطباق النظيفة"}},
+en:{title:"Hood-type commercial dishwasher",b:["Hood","Explode","Wash","Labels","Colors","Quiz","Reset"],tip:"Tap a part to see it in color.",find:"Tap the part with this job:",ask:function(n){return "What does the "+n.toLowerCase()+" do?"},right:"Correct!",wrong:"Not quite – the right one is green.",next:"Next",lv:["Parts","Use","Order","Faults"],scen:"Which part causes the problem? Tap it:",order:"Tap the steps in the right order:",done:"Level complete:",nl:"Next level",again:"Again",
+s:["Scrape off food scraps","Load the rack at the loading table","Slide the rack in and lower the hood","Start the program","Lift the hood and pull the rack out","Let dishes dry on the unloading table"],
+fa:["Water stays in the tank after the cycle","Glasses come out cloudy and spotted","Dishes at the top stay dirty","The program will not start","Food scraps keep circulating in the wash water"],
+u:[["What do you do with dishes before loading the rack?","Scrape off food scraps","Load them as they are","Leave them to soak in the tank"],["Where do you place dirty dishes?","On the loading table (right)","On the unloading table (left)","Straight into the tank"],["What must you do before starting?","Close the hood fully","Leave the hood half open","Remove the filter"],["How often should the filter be cleaned?","At least daily (check the manual)","Only when it breaks","Never, it cleans itself"],["Why is rinse aid used?","Dishes dry faster without spots","The water gets hotter","The filter gets cleaner"],["Why must clean and dirty dishes not meet?","To avoid contaminating clean dishes","To save electricity","To make the machine quieter"]],
+n:{hood:"Hood",rack:"Dish rack",up:"Upper spray arm",lo:"Lower spray arm",flt:"Filter",pump:"Drain pump",dos:"Dosing unit",ctl:"Control panel",tin:"Loading table (dirty)",tout:"Unloading table (clean)"},
+f:{hood:"Lifts to load and unload the racks",rack:"Holds plates and cups during washing",up:"Sprays wash water down from above",lo:"Sprays wash water up from below",flt:"Catches food scraps so the pump stays clear",pump:"Empties dirty water from the tank",dos:"Adds detergent and rinse aid automatically",ctl:"Starts the program and shows the cycle",tin:"Entry point for dirty dishes",tout:"Exit point for clean dishes"}}
+};
+var KEYS=["hood","rack","up","lo","flt","pump","dos","ctl","tin","tout"];
+var PC={hood:0x3b82c4,rack:0xe0a526,up:0x4caf50,lo:0x22b5d8,flt:0x8e5cc9,pump:0xe0553d,dos:0xe86aa6,ctl:0xf28c28,tin:0x9c6b3a,tout:0x2ec4a0};
+var GREEN=0x2ecc71,RED=0xe74c3c;
+var $=function(i){return document.getElementById(i)};
+var stage=$('stage');
+var R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+stage.insertBefore(R.domElement,stage.firstChild);
+var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,0.1,60);
+S.add(new THREE.HemisphereLight(0xffffff,0x667788,0.95));
+var D=new THREE.DirectionalLight(0xffffff,0.8);D.position.set(2,4,3);S.add(D);
+
+var steel=new THREE.MeshStandardMaterial({color:0xaeb8bf,metalness:.35,roughness:.45});
+var edgeM=new THREE.LineBasicMaterial({color:0x4b5a63});
+function glass(c,o){return new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o,depthWrite:false,metalness:.2,roughness:.5});}
+function box(w,h,d,mat,edges){var g=new THREE.BoxGeometry(w,h,d),m=new THREE.Mesh(g,mat);if(edges)m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),edgeM));return m;}
+function cyl(r,h,mat,seg){return new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||16),mat);}
+var movers=[];
+function reg(o,key,x,y,z,ex,ey,ez){o.position.set(x,y,z);o.userData={b:o.position.clone(),e:new THREE.Vector3(ex,ey,ez),k:key};S.add(o);movers.push(o);return o;}
+
+var floor=new THREE.Mesh(new THREE.CircleGeometry(4.5,48),new THREE.MeshBasicMaterial({color:0x8a969d,transparent:true,opacity:.22}));
+floor.rotation.x=-Math.PI/2;S.add(floor);
+
+reg(box(.75,.85,.75,glass(0xaab4ba,.3),1),'body',0,.425,0,0,0,0);
+[-1,1].forEach(function(s){reg(box(.04,1.3,.04,steel),'post',s*.36,1.5,-.36,0,0,0);});
+var hood=reg(box(.75,.72,.75,glass(0xc9d3d9,.38),1),'hood',0,1.21,0,0,1.5,0);
+var handle=box(.3,.03,.04,steel);handle.position.set(0,.2,.4);handle.userData.hh=true;hood.add(handle);
+
+var rack=new THREE.Group();
+rack.add(box(.5,.1,.5,glass(0x9aa7af,.35),1));
+for(var i=0;i<5;i++){var pl=cyl(.13,.012,new THREE.MeshStandardMaterial({color:0xf2f4f5,roughness:.4}),20);pl.rotation.x=Math.PI/2;pl.position.set(-.18+i*.09,.08,0);pl.userData.keep=true;rack.add(pl);}
+reg(rack,'rack',0,1.02,0,0,.7,0);
+var armMat=new THREE.MeshStandardMaterial({color:0x2f8fa0,roughness:.5});
+var up=reg(box(.62,.018,.05,armMat),'up',0,1.38,0,0,1.0,0);
+var lo=reg(box(.62,.018,.05,armMat),'lo',0,.9,0,0,.35,0);
+var flt=reg(box(.45,.012,.45,glass(0x7f8c94,.7)),'flt',0,.865,0,0,.12,0);
+var pump=reg(cyl(.07,.22,steel),'pump',.2,.3,.1,0,0,.6);
+var dos=reg(box(.16,.2,.12,new THREE.MeshStandardMaterial({color:0x6f8fb0,roughness:.5})),'dos',-.22,.55,-.1,0,0,.6);
+var ctl=reg(box(.36,.12,.03,new THREE.MeshStandardMaterial({color:0x22303a,roughness:.6})),'ctl',0,.74,.385,0,0,.5);
+[[-.1,0x3cb371],[0,0x2f80ed],[.1,0xd64545]].forEach(function(b){var k=cyl(.02,.02,new THREE.MeshStandardMaterial({color:b[1]}),12);k.rotation.x=Math.PI/2;k.position.set(b[0],0,.02);k.userData.keep=true;ctl.add(k);});
+
+function table(x,key,ex){
+var g=new THREE.Group();
+var top=box(1.1,.05,.75,steel);top.position.y=.825;g.add(top);
+var rim=box(1.1,.1,.03,steel);rim.position.set(0,.9,-.36);g.add(rim);
+[[-.5,-.33],[.5,-.33],[-.5,.33],[.5,.33]].forEach(function(p){var l=cyl(.025,.8,steel,10);l.position.set(p[0],.4,p[1]);g.add(l);});
+return reg(g,key,x,0,0,ex,0,0);
+}
+var tin=table(.925,'tin',.7),tout=table(-.925,'tout',-.7);
+
+movers.forEach(function(o){o.traverse(function(m){if(m.isMesh){m.material=m.material.clone();m.userData.c0=m.material.color.getHex();m.userData.o0=m.material.opacity;}});});
+function paint(o,hex){o.traverse(function(m){if(!m.isMesh||m.userData.keep)return;
+if(hex===null){m.material.color.setHex(m.userData.c0);m.material.opacity=m.userData.o0;}
+else{m.material.color.setHex(hex);if(m.material.transparent)m.material.opacity=Math.max(m.userData.o0,.7);}});}
+var M={hood:hood,rack:rack,up:up,lo:lo,flt:flt,pump:pump,dos:dos,ctl:ctl,tin:tin,tout:tout};
+var LO={hood:[0,.5,.4],rack:[0,.2,.3],up:[0,.12,.3],lo:[.2,.1,.3],flt:[0,0,0],pump:[.2,.2,.15],dos:[0,.2,.1],ctl:[0,.12,.1],tin:[0,.95,.2],tout:[0,.95,.2]};
+var labs=KEYS.map(function(k){var d=document.createElement('div');d.className='lab';$('labels').appendChild(d);return {k:k,el:d,off:new THREE.Vector3(LO[k][0],LO[k][1],LO[k][2])};});
+
+var th=.7,ph=1.2,rad=7,tg=new THREE.Vector3(0,1.15,0),hoodT=0,hoodG=0,expT=0,expG=0,wash=false,labOn=true,lang='sv';
+var sel=null,flash={},colorsAll=false,quiz=false,q=null,sc={ok:0,n:0};
+var lw=0,lh=0;
+function chk(){var w=stage.clientWidth,h=stage.clientHeight;if(w!==lw||h!==lh){lw=w;lh=h;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();}}
+function defRad(){return Math.min(15,Math.max(6,6.4/(C.aspect||1)));}
+function clamp(r){return Math.min(16,Math.max(2.5,r));}
+chk();rad=defRad();
+
+function refresh(){KEYS.forEach(function(k){paint(M[k],flash[k]!=null?flash[k]:((sel===k||colorsAll)?PC[k]:null));});}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function renderCard(){var t=T[lang],c=$('card');c.textContent='';
+if(quiz&&q){c.appendChild(el('div','sc','✓ '+sc.ok+' / '+sc.n));
+if(q.type==='A'){c.appendChild(el('div','',t.find));c.appendChild(el('b','',t.f[q.key]));}
+else{c.appendChild(el('b','',t.ask(t.n[q.key])));
+q.opts.forEach(function(k,i){var b=el('button','opt',t.f[k]);if(q.done){if(k===q.key)b.className+=' ok';else if(i===q.pick)b.className+=' no';}b.onclick=function(){answerB(i);};c.appendChild(b);});}
+if(q.done){c.appendChild(el('div','res',q.good?t.right:t.wrong));var nb=el('button','opt',t.next);nb.onclick=startQ;c.appendChild(nb);}
+}else if(sel){var h=el('div','');var dot=el('span','dot');dot.style.background='#'+('000000'+PC[sel].toString(16)).slice(-6);h.appendChild(dot);h.appendChild(el('b','',t.n[sel]));c.appendChild(h);c.appendChild(el('div','',t.f[sel]));}
+else c.appendChild(el('div','',t.tip));}
+function shuffle(a){return a.sort(function(){return Math.random()-.5;});}
+function startQ(){var k=KEYS[Math.floor(Math.random()*KEYS.length)];
+var o=shuffle(KEYS.filter(function(x){return x!==k;})).slice(0,2);o.push(k);shuffle(o);
+q={type:Math.random()<.5?'A':'B',key:k,opts:o,done:false};flash={};sel=q.type==='B'?k:null;refresh();renderCard();}
+function answerB(i){if(q.done)return;q.done=true;q.pick=i;q.good=q.opts[i]===q.key;sc.n++;if(q.good)sc.ok++;flash={};flash[q.key]=q.good?GREEN:RED;refresh();renderCard();}
+function tap(k){
+if(!k){if(!quiz&&sel){sel=null;refresh();renderCard();}return;}
+if(quiz&&q){if(q.type!=='A'||q.done)return;q.done=true;q.good=k===q.key;sc.n++;if(q.good)sc.ok++;flash={};flash[k]=q.good?GREEN:RED;if(!q.good)flash[q.key]=GREEN;}
+else sel=sel===k?null:k;
+refresh();renderCard();}
+
+var LV=1,Q=[],qi=0,fin=false,FK=["pump","dos","up","hood","flt"];
+function build(l){var t=T[lang];
+if(l===1)return shuffle(KEYS.slice()).map(function(k,i){var o=shuffle(KEYS.filter(function(x){return x!==k;})).slice(0,2);o.push(k);return {t:i%2?'A':'B',key:k,opts:shuffle(o)};});
+if(l===2)return shuffle(t.u.map(function(_,i){return {t:'M',i:i,ord:shuffle([0,1,2])};}));
+if(l===3)return [{t:'S',ord:shuffle([0,1,2,3,4,5]),got:[],bad:0}];
+return shuffle(FK.map(function(k,i){return {t:'F',key:k,i:i};}));}
+function loadQ(){q=Q[qi];q.done=false;flash={};sel=q.t==='B'?q.key:null;refresh();renderCard();}
+function startLevel(l){LV=l;Q=build(l);qi=0;sc={ok:0,n:0};fin=false;loadQ();}
+function startQ(){startLevel(LV);}
+function nextQ(){qi++;if(qi>=Q.length){fin=true;sel=null;flash={};refresh();renderCard();}else loadQ();}
+function answerB(i){if(q.done)return;q.done=true;q.pick=i;q.good=q.t==='B'?q.opts[i]===q.key:q.ord[i]===0;sc.n++;if(q.good)sc.ok++;flash={};if(q.t==='B')flash[q.key]=q.good?GREEN:RED;refresh();renderCard();}
+function stepTap(i){if(q.done)return;if(i===q.got.length){q.got.push(i);if(q.got.length===q.ord.length){q.done=true;q.good=q.bad===0;sc.n++;if(q.good)sc.ok++;}}else q.bad++;renderCard();}
+function tap(k){
+if(!k){if(!quiz&&sel){sel=null;refresh();renderCard();}return;}
+if(quiz){if(!q||fin||q.done||(q.t!=='A'&&q.t!=='F'))return;q.done=true;q.good=k===q.key;sc.n++;if(q.good)sc.ok++;flash={};flash[k]=q.good?GREEN:RED;if(!q.good)flash[q.key]=GREEN;}
+else sel=sel===k?null:k;
+refresh();renderCard();}
+function mc(c,list){list.forEach(function(o,i){var b=el('button','opt',o.x);if(q.done){if(o.ok)b.className+=' ok';else if(i===q.pick)b.className+=' no';}b.onclick=function(){answerB(i);};c.appendChild(b);});}
+function renderCard(){var t=T[lang],c=$('card');c.textContent='';
+if(!quiz){if(sel){var h=el('div');var dot=el('span','dot');dot.style.background='#'+('000000'+PC[sel].toString(16)).slice(-6);h.appendChild(dot);h.appendChild(el('b','',t.n[sel]));c.appendChild(h);c.appendChild(el('div','',t.f[sel]));}else c.appendChild(el('div','',t.tip));return;}
+var tb=el('div','tabs');t.lv.forEach(function(n,i){var b=el('button','',(i+1)+' '+n);press(b,LV===i+1);b.onclick=function(){startLevel(i+1);};tb.appendChild(b);});c.appendChild(tb);
+var hd=el('div','hd');hd.appendChild(el('span','',fin?'':(qi+1)+' / '+Q.length));hd.appendChild(el('span','','✓ '+sc.ok+' / '+sc.n));c.appendChild(hd);
+var pb=el('div','pb'),bi=el('i');bi.style.width=(fin?100:(qi/Q.length*100))+'%';pb.appendChild(bi);c.appendChild(pb);
+if(fin){c.appendChild(el('div','q',t.done+' '+sc.ok+' / '+sc.n));
+if(LV<4){var n1=el('button','opt',t.nl);n1.onclick=function(){startLevel(LV+1);};c.appendChild(n1);}
+var n2=el('button','opt',t.again);n2.onclick=function(){startLevel(LV);};c.appendChild(n2);return;}
+if(q.t==='A'){c.appendChild(el('div','',t.find));c.appendChild(el('div','q',t.f[q.key]));}
+else if(q.t==='F'){c.appendChild(el('div','',t.scen));c.appendChild(el('div','q',t.fa[q.i]));}
+else if(q.t==='B'){c.appendChild(el('div','q',t.ask(t.n[q.key])));mc(c,q.opts.map(function(k){return {x:t.f[k],ok:k===q.key};}));}
+else if(q.t==='M'){c.appendChild(el('div','q',t.u[q.i][0]));mc(c,q.ord.map(function(j){return {x:t.u[q.i][1+j],ok:j===0};}));}
+else{c.appendChild(el('div','',t.order));var sq=el('div','seq');q.got.forEach(function(i,n){sq.appendChild(el('div','',(n+1)+'. '+t.s[i]));});c.appendChild(sq);
+if(!q.done)q.ord.filter(function(i){return q.got.indexOf(i)<0;}).forEach(function(i){var b=el('button','opt',t.s[i]);b.onclick=function(){stepTap(i);};c.appendChild(b);});
+if(q.bad)c.appendChild(el('div','',' ✗ '+q.bad));}
+if(q.done){c.appendChild(el('div','res',q.good?t.right:(q.t==='S'?'':t.wrong)));var nb=el('button','opt',t.next);nb.onclick=nextQ;c.appendChild(nb);}}
+var RC=new THREE.Raycaster(),ndc=new THREE.Vector2();
+var pickable=movers.filter(function(m){return m.userData.k!=='body'&&m.userData.k!=='post';});
+function keyOf(o){while(o){if(o.userData&&o.userData.k)return o.userData.k;o=o.parent;}return null;}
+function pickAt(x,y){var r=R.domElement.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-((y-r.top)/r.height)*2+1);RC.setFromCamera(ndc,C);
+var hs=RC.intersectObjects(pickable,true).filter(function(h){return h.object.isMesh;}),i,k;
+for(i=0;i<hs.length;i++){k=keyOf(hs[i].object);if(k&&(k!=='hood'||hs[i].object.userData.hh))return k;}
+for(i=0;i<hs.length;i++){if(keyOf(hs[i].object)==='hood')return 'hood';}
+return null;}
+
+var el0=R.domElement,P=new Map(),pd=1,st=null,moved=0,tapOK=true;
+function dist(){var a=Array.from(P.values());return Math.max(1,Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]));}
+el0.addEventListener('pointerdown',function(e){el0.setPointerCapture(e.pointerId);if(P.size===0){st=[e.clientX,e.clientY];moved=0;tapOK=true;}P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){pd=dist();tapOK=false;}});
+el0.addEventListener('pointermove',function(e){if(!P.has(e.pointerId))return;var o=P.get(e.pointerId);
+if(st)moved=Math.max(moved,Math.hypot(e.clientX-st[0],e.clientY-st[1]));
+if(P.size===1){th-=(e.clientX-o[0])*.008;ph=Math.min(1.5,Math.max(.25,ph-(e.clientY-o[1])*.008));}
+P.set(e.pointerId,[e.clientX,e.clientY]);
+if(P.size===2){var d=dist();rad=clamp(rad*pd/d);pd=d;}});
+el0.addEventListener('pointerup',function(e){var one=P.size===1;P.delete(e.pointerId);if(one&&tapOK&&moved<8)tap(pickAt(e.clientX,e.clientY));});
+el0.addEventListener('pointercancel',function(e){P.delete(e.pointerId);});
+el0.addEventListener('wheel',function(e){e.preventDefault();rad=clamp(rad*(1+e.deltaY*.001));},{passive:false});
+
+function press(b,v){b.setAttribute('aria-pressed',v?'true':'false');}
+$('bHood').onclick=function(){hoodG=hoodG?0:1;press(this,hoodG);};
+$('bExp').onclick=function(){expG=expG?0:1;press(this,expG);};
+$('bWash').onclick=function(){wash=!wash;press(this,wash);};
+$('bLab').onclick=function(){labOn=!labOn;press(this,labOn);};
+$('bCol').onclick=function(){colorsAll=!colorsAll;press(this,colorsAll);refresh();};
+$('bQuiz').onclick=function(){quiz=!quiz;press(this,quiz);flash={};
+if(quiz){sc={ok:0,n:0};labOn=false;startQ();}else{q=null;sel=null;labOn=true;refresh();renderCard();}
+press($('bLab'),labOn);};
+$('bZp').onclick=function(){rad=clamp(rad*.85);};
+$('bZm').onclick=function(){rad=clamp(rad/.85);};
+$('bRst').onclick=function(){th=.7;ph=1.2;rad=defRad();hoodG=0;expG=0;wash=false;press($('bHood'),0);press($('bExp'),0);press($('bWash'),0);};
+function setLang(l){lang=l;var t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+$('title').textContent=t.title;
+['bHood','bExp','bWash','bLab','bCol','bQuiz','bRst'].forEach(function(id,i){$(id).textContent=t.b[i];});
+labs.forEach(function(x){x.el.textContent=t.n[x.k];});
+document.querySelectorAll('[data-l]').forEach(function(b){press(b,b.getAttribute('data-l')===l);});
+renderCard();}
+document.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){setLang(b.getAttribute('data-l'));};});
+setLang('sv');
+
+var v=new THREE.Vector3();
+function tick(){requestAnimationFrame(tick);chk();
+hoodT+=(hoodG-hoodT)*.08;expT+=(expG-expT)*.08;
+movers.forEach(function(o){var u=o.userData;o.position.copy(u.b).addScaledVector(u.e,expT);if(u.k==='hood')o.position.y+=hoodT*.7;});
+if(wash){up.rotation.y+=.15;lo.rotation.y-=.12;}
+C.position.set(tg.x+rad*Math.sin(ph)*Math.sin(th),tg.y+rad*Math.cos(ph),tg.z+rad*Math.sin(ph)*Math.cos(th));
+C.lookAt(tg);R.render(S,C);
+labs.forEach(function(x){v.copy(M[x.k].position).add(x.off).project(C);
+x.el.style.display=(labOn&&v.z<1)?'block':'none';
+x.el.style.left=((v.x*.5+.5)*lw)+'px';x.el.style.top=((-v.y*.5+.5)*lh)+'px';});
+}
+tick();
+})();
+</script>
+</body>
+</html>
